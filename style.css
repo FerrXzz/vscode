@@ -1,0 +1,15 @@
+h1 {
+    color: rgb(167, 197, 35);
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    align-items: center;
+}
+p {
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    align-items: center;
+}

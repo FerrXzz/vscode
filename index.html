@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz: Charge</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f5f0e8;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
+    }
+
+    #quiz-app {
+      background: #fffdf7;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e8e0d0;
+      padding-bottom: 1.5rem;
+    }
+
+    .quiz-header .tag {
+      display: inline-block;
+      background: #c0392b;
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 12px;
+      font-family: Arial, sans-serif;
+    }
+
+    .quiz-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      color: #1a1a2e;
+    }
+
+    .quiz-header p {
+      font-size: 14px;
+      color: #6b7280;
+      font-family: Arial, sans-serif;
+    }
+
+    .progress-bar-wrap {
+      background: #e8e0d0;
+      border-radius: 4px;
+      height: 6px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #c0392b;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .question-counter {
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      color: #6b7280;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      color: #1a1a2e;
+    }
+
+    .charge-context {
+      background: #f5f0e8;
+      border: 1px solid #e8e0d0;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .charge-context i { font-size: 28px; flex-shrink: 0; }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border: 1px solid #e8e0d0;
+      border-radius: 8px;
+      background: #fffdf7;
+      cursor: pointer;
+      font-size: 15px;
+      font-family: Georgia, serif;
+      color: #1a1a2e;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #a09080;
+      background: #f5f0e8;
+    }
+
+    .option-letter {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #c0b8a8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #6b7280;
+    }
+
+    .option-btn.correct { border-color: #27ae60; background: #f0faf4; }
+    .option-btn.correct .option-letter { background: #27ae60; border-color: #27ae60; color: #fff; }
+    .option-btn.wrong { border-color: #e74c3c; background: #fdf0f0; }
+    .option-btn.wrong .option-letter { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+    .option-btn:disabled { cursor: default; }
+
+    .feedback-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .feedback-box.correct { background: #f0faf4; border: 1px solid #27ae60; color: #1a6b3c; display: block; }
+    .feedback-box.wrong { background: #fdf0f0; border: 1px solid #e74c3c; color: #8b1a1a; display: block; }
+
+    .feedback-title { font-weight: 700; margin-bottom: 4px; }
+
+    .nav-row { display: flex; justify-content: flex-end; }
+
+    .btn-next {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: 1px solid #c0b8a8;
+      background: #fffdf7;
+      color: #1a1a2e;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-next.show { display: inline-block; }
+    .btn-next:hover { background: #f5f0e8; }
+
+    .result-screen { text-align: center; padding: 2rem 0; display: none; }
+    .result-screen.show { display: block; }
+
+    .result-icon { font-size: 48px; margin-bottom: 1rem; color: #c0392b; }
+    .result-score { font-size: 52px; font-weight: 700; line-height: 1; margin-bottom: 8px; color: #c0392b; }
+    .result-label { font-size: 16px; color: #6b7280; font-family: Arial, sans-serif; margin-bottom: 1rem; }
+    .result-msg { font-size: 17px; line-height: 1.6; margin-bottom: 2rem; max-width: 420px; margin-left: auto; margin-right: auto; color: #1a1a2e; }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card { background: #f5f0e8; border-radius: 8px; padding: 14px 10px; font-family: Arial, sans-serif; }
+    .stat-num { font-size: 24px; font-weight: 700; margin-bottom: 2px; }
+    .stat-desc { font-size: 12px; color: #6b7280; }
+
+    .btn-retry {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      padding: 12px 28px;
+      border-radius: 8px;
+      border: 1px solid #c0b8a8;
+      background: #fffdf7;
+      color: #1a1a2e;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    .btn-retry:hover { background: #f5f0e8; }
+
+    @media (max-width: 480px) {
+      #quiz-app { padding: 1.5rem 1rem; }
+      .quiz-header h1 { font-size: 20px; }
+      .question-text { font-size: 16px; }
+      .result-breakdown { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="quiz-app">
+  <div class="quiz-header">
+    <div class="tag">Ensino Médio · Língua Portuguesa</div>
+    <h1>Quiz: O Gênero Textual Charge</h1>
+    <p>Recomposição da aprendizagem · 10 questões de múltipla escolha</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+  </div>
+
+  <div id="question-area">
+    <div class="question-counter" id="q-counter">Questão 1 de 10</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="charge-context" id="q-context" style="display:none">
+      <i class="ti ti-photo" aria-hidden="true"></i>
+      <span id="q-context-text"></span>
+    </div>
+    <div class="options-list" id="options-list"></div>
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div id="feedback-body"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-next">Próxima questão →</button>
+    </div>
+  </div>
+
+  <div class="result-screen" id="result-screen">
+    <div class="result-icon"><i class="ti ti-news" aria-hidden="true"></i></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-label" id="result-label"></div>
+    <p class="result-msg" id="result-msg"></p>
+    <div class="result-breakdown">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-correct" style="color:#27ae60"></div>
+        <div class="stat-desc">corretas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-wrong" style="color:#e74c3c"></div>
+        <div class="stat-desc">incorretas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-pct"></div>
+        <div class="stat-desc">aproveitamento</div>
+      </div>
+    </div>
+    <button class="btn-retry" onclick="restart()">Tentar novamente</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "O que é uma charge?",
+    context: null,
+    options: [
+      "Um texto literário com linguagem rebuscada e formal.",
+      "Uma representação gráfica humorística que critica ou satiriza fatos ou personagens da atualidade.",
+      "Um gráfico estatístico que apresenta dados sobre eventos políticos.",
+      "Um gênero textual exclusivamente verbal, sem imagens."
+    ],
+    correct: 1,
+    explanation: "A charge é um gênero textual predominantemente visual que usa o humor e a ironia para criticar fatos, situações ou personagens da atualidade, geralmente do campo político e social."
+  },
+  {
+    text: "Qual é a principal função sociocomunicativa da charge?",
+    context: null,
+    options: [
+      "Narrar eventos históricos de forma imparcial.",
+      "Instruir o leitor sobre como agir em determinadas situações.",
+      "Criticar e satirizar fatos e personagens da vida pública por meio do humor.",
+      "Divulgar informações científicas ao grande público."
+    ],
+    correct: 2,
+    explanation: "A função principal da charge é crítica e satírica. Ela comenta acontecimentos atuais — especialmente da política — usando o humor como ferramenta de reflexão e denúncia social."
+  },
+  {
+    text: "Para compreender plenamente uma charge, o leitor precisa principalmente de:",
+    context: null,
+    options: [
+      "Conhecimento sobre técnicas de desenho e pintura.",
+      "Repertório cultural e informação sobre os fatos contemporâneos aos quais ela se refere.",
+      "Domínio de diferentes línguas estrangeiras.",
+      "Experiência prévia com textos de ficção científica."
+    ],
+    correct: 1,
+    explanation: "A charge é um gênero marcadamente contextual. Seu humor e crítica dependem do leitor conhecer o fato, o personagem ou o contexto social que está sendo retratado — sem esse repertório, a mensagem se perde."
+  },
+  {
+    text: "Qual recurso linguístico ou discursivo é mais característico das charges?",
+    context: null,
+    options: [
+      "Linguagem técnica e científica.",
+      "Ironia, sátira e exagero (hipérbole).",
+      "Narração linear e objetiva dos fatos.",
+      "Uso exclusivo de linguagem verbal formal."
+    ],
+    correct: 1,
+    explanation: "Charges fazem uso intenso de ironia (dizer o oposto do que se quer criticar), sátira (ridicularizar para denunciar) e exagero — recursos que amplificam o efeito crítico e humorístico da imagem."
+  },
+  {
+    text: "Qual é a diferença fundamental entre charge e cartum?",
+    context: null,
+    options: [
+      "A charge trata de temas atemporais e universais; o cartum é sempre político.",
+      "A charge é vinculada a um fato específico e datado; o cartum aborda situações genéricas e atemporais.",
+      "O cartum usa apenas imagens; a charge usa apenas texto.",
+      "Não há diferença: os dois termos são sinônimos."
+    ],
+    correct: 1,
+    explanation: "A charge está sempre ligada a um fato real e atual; sem conhecer o contexto, ela perde o sentido. O cartum, por outro lado, trata de situações humanas universais e pode ser compreendido em qualquer época ou lugar."
+  },
+  {
+    text: "Uma charge mostra um político famoso vestido de bombeiro apagando um incêndio rotulado 'crise econômica', enquanto ele mesmo carrega um galão de gasolina. Que recurso está sendo utilizado?",
+    context: "Contexto: Em 2024, esse político era acusado de ser o causador da crise que dizia combater.",
+    options: [
+      "Metáfora visual aliada à ironia para denunciar contradição.",
+      "Comparação direta e objetiva entre dois políticos.",
+      "Descrição literal de um evento que ocorreu de fato.",
+      "Elogio velado às ações do governante."
+    ],
+    correct: 0,
+    explanation: "A charge usa metáfora visual (incêndio = crise; galão de gasolina = as ações que a causam) e ironia para expor a contradição do personagem. Esse tipo de crítica implícita é marca registrada do gênero."
+  },
+  {
+    text: "Em qual suporte a charge é mais comumente publicada?",
+    context: null,
+    options: [
+      "Livros didáticos de matemática.",
+      "Jornais, revistas de notícias e portais de internet.",
+      "Bulas de remédios e manuais técnicos.",
+      "Romances e contos literários."
+    ],
+    correct: 1,
+    explanation: "Historicamente, a charge circula em veículos jornalísticos — jornais impressos, revistas de notícias e, mais recentemente, portais de internet e redes sociais — pois seu conteúdo está diretamente atrelado à atualidade."
+  },
+  {
+    text: "O exagero proposital das características físicas de um personagem público em uma charge é chamado de:",
+    context: null,
+    options: [
+      "Pleonasmo.",
+      "Caricatura.",
+      "Paráfrase.",
+      "Eufemismo."
+    ],
+    correct: 1,
+    explanation: "A caricatura é a representação exagerada e distorcida de traços físicos ou comportamentais de uma pessoa, com fins humorísticos ou críticos. É um dos principais recursos visuais da charge."
+  },
+  {
+    text: "Quando uma charge retrata um personagem poderoso como uma criança fazendo birra, que tipo de crítica está sendo feita?",
+    context: null,
+    options: [
+      "Elogio à espontaneidade e sinceridade do personagem.",
+      "Crítica à imaturidade e irresponsabilidade do personagem no exercício do poder.",
+      "Defesa da volta da infância na política.",
+      "Comparação neutra entre gerações diferentes."
+    ],
+    correct: 1,
+    explanation: "Ao infantilizar um poderoso, a charge usa a metáfora visual para criticar seu comportamento imaturo, autoritário ou irresponsável. É uma forma de denúncia que contrasta o poder que o personagem tem com a forma irresponsável como o exerce."
+  },
+  {
+    text: "Qual das afirmações abaixo descreve corretamente a linguagem da charge?",
+    context: null,
+    options: [
+      "É exclusivamente verbal e segue a norma culta formal.",
+      "É exclusivamente visual, sem nenhum elemento escrito.",
+      "É predominantemente visual e pode combinar imagem com elementos verbais (falas, legendas), usando humor e ironia.",
+      "É uma linguagem científica baseada em dados e estatísticas."
+    ],
+    correct: 2,
+    explanation: "A charge é um gênero multimodal: articula linguagem visual (desenho, caricatura) e linguagem verbal (balões de fala, títulos, legendas). A combinação desses elementos, aliada ao humor e à ironia, é o que define o gênero."
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function render() {
+  const q = questions[current];
+  document.getElementById('q-counter').textContent = `Questão ${current + 1} de ${questions.length}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const ctxEl = document.getElementById('q-context');
+  if (q.context) {
+    ctxEl.style.display = 'flex';
+    document.getElementById('q-context-text').textContent = q.context;
+  } else {
+    ctxEl.style.display = 'none';
+  }
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  ['A','B','C','D'].forEach((letter, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letter}</span><span>${q.options[i]}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('btn-next').className = 'btn-next';
+  document.getElementById('progress-fill').style.width = ((current / questions.length) * 100) + '%';
+  answered = false;
+}
+
+function selectOption(idx, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    score++;
+    clickedBtn.classList.add('correct');
+    fb.className = 'feedback-box correct';
+    document.getElementById('feedback-title').textContent = 'Correto!';
+  } else {
+    clickedBtn.classList.add('wrong');
+    document.querySelectorAll('.option-btn')[q.correct].classList.add('correct');
+    fb.className = 'feedback-box wrong';
+    document.getElementById('feedback-title').textContent = 'Incorreto.';
+  }
+  document.getElementById('feedback-body').textContent = q.explanation;
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-next show';
+  btnNext.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Próxima questão →';
+}
+
+document.getElementById('btn-next').onclick = function() {
+  current++;
+  if (current >= questions.length) showResult();
+  else render();
+};
+
+function showResult() {
+  document.getElementById('question-area').style.display = 'none';
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('result-screen').className = 'result-screen show';
+  document.getElementById('result-score').textContent = score + '/10';
+
+  const pct = Math.round((score / 10) * 100);
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-wrong').textContent = 10 - score;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  let label, msg;
+  if (score >= 9)      { label = 'Excelente! Você domina o conteúdo.'; msg = 'Parabéns! Você demonstrou domínio completo sobre o gênero textual charge. Seu desempenho está ótimo para o seminário!'; }
+  else if (score >= 7) { label = 'Muito bom! Poucos pontos a revisar.'; msg = 'Ótimo resultado! Você compreende bem o gênero charge. Revise os pontos onde errou e você estará pronto para o seminário.'; }
+  else if (score >= 5) { label = 'Regular. Vale revisar o conteúdo.'; msg = 'Você tem uma base razoável, mas ainda há conceitos importantes a consolidar. Revise especialmente as questões que errou antes do seminário.'; }
+  else                 { label = 'Precisa reforçar o estudo.'; msg = 'Não desanime! O gênero charge tem várias particularidades. Revise o conteúdo com calma e tente novamente.'; }
+
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-msg').textContent = msg;
+}
+
+function restart() {
+  current = 0; score = 0; answered = false;
+  document.getElementById('question-area').style.display = 'block';
+  document.getElementById('result-screen').className = 'result-screen';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
